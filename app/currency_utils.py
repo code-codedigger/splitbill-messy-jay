@@ -1,15 +1,42 @@
+import re
+
+
+_RUPEE_AMOUNT = re.compile(r"^(0|[1-9]\d*)\.(\d{2})$")
+
+
+def parse_rupee_cents(value):
+    if not isinstance(value, str):
+        raise ValueError("amount")
+    match = _RUPEE_AMOUNT.fullmatch(value)
+    if match is None:
+        raise ValueError("amount")
+    cents = int(match.group(1)) * 100 + int(match.group(2))
+    if cents <= 0:
+        raise ValueError("amount")
+    return cents
+
+
 def to_float(value):
-    if isinstance(value, str):
-        value = value.strip().replace("Rs", "").replace("₹", "")
-    return float(value)
+    if not isinstance(value, str):
+        return float(value)
+    cents = parse_rupee_cents(value)
+    return cents / 100
 
 
 def round_rupees(value):
-    return round(to_float(value), 2)
+    if isinstance(value, str):
+        cents = parse_rupee_cents(value)
+        return cents / 100
+    return round(float(value), 2)
 
 
 def as_money(value):
-    # Sometimes a string, sometimes a float. Callers guess.
     if isinstance(value, str):
-        return f"{round_rupees(value):.2f}"
-    return round(value, 2)
+        cents = parse_rupee_cents(value)
+    elif isinstance(value, int):
+        cents = value
+    else:
+        cents = int(round(float(value) * 100))
+    sign = "-" if cents < 0 else ""
+    cents = abs(cents)
+    return f"{sign}{cents // 100}.{cents % 100:02d}"
