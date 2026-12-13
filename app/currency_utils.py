@@ -1,7 +1,6 @@
 import re
 
-
-_RUPEE_AMOUNT = re.compile(r"^(0|[1-9]\d*)\.(\d{2})$")
+_RUPEE_AMOUNT = re.compile(r"^\d+\.\d{2}$")
 
 
 def parse_rupee_cents(value):
@@ -10,7 +9,8 @@ def parse_rupee_cents(value):
     match = _RUPEE_AMOUNT.fullmatch(value)
     if match is None:
         raise ValueError("amount")
-    cents = int(match.group(1)) * 100 + int(match.group(2))
+    rupees, paise = value.split(".")
+    cents = int(rupees) * 100 + int(paise)
     if cents <= 0:
         raise ValueError("amount")
     return cents
