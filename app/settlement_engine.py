@@ -16,7 +16,11 @@ def balances_for(expenses, members):
             shares[person] += 100
 
         if leftover_paise:
-            shares[participants[0]] += leftover_paise
+            base_paise, leftover_paise_units = divmod(leftover_paise, len(participants))
+            for person in participants:
+                shares[person] += base_paise
+            for person in participants[:leftover_paise_units]:
+                shares[person] += 1
 
         balances[expense["payer"]] += cents
         for person in participants:

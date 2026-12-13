@@ -24,7 +24,7 @@ def _check_expense(payload, members):
     cents = parse_rupee_cents(payload.get("amount"))
     amount = as_money(cents)
 
-    description = payload.get("description") or ""
+    description = payload.get("description")
     if not isinstance(description, str):
         raise ValueError("description")
 
